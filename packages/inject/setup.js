@@ -56,6 +56,23 @@
 					modules[moduleId] = function (module, _exports, require) {
 						const originalDefineExports = require.d;
 						require.d = (exp, definition) => {
+							if (Array.isArray(definition)) {
+								let index = 0;
+								while (index < definition.length) {
+									const key = definition[index++];
+									const binding = definition[index++];
+									const descriptor = binding ? { get: binding } : { value: definition[index++] };
+									if (Object.hasOwn(exp, key)) {
+										continue;
+									}
+									Object.defineProperty(exp, key, {
+										enumerable: true,
+										configurable: true,
+										...descriptor,
+									});
+								}
+								return;
+							}
 							const exports = {};
 							originalDefineExports(exports, definition);
 							for (const key of Object.keys(exports)) {
